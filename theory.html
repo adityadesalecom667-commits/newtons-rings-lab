@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 2: Theory &amp; Formulae</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .wrapper { max-width: 1000px; margin: auto; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px 20px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .nav-brand { font-weight: 700; font-size: 16px; color: #38bdf8; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover, .nav-links a.active { color: #38bdf8; }
+
+    .page-header { text-align: center; margin-bottom: 22px; border-bottom: 1px solid #334155; padding-bottom: 12px; }
+    .page-header h1 { margin: 0; font-size: 24px; color: #38bdf8; }
+
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      padding: 20px 24px; margin-bottom: 18px; line-height: 1.65;
+    }
+    .card h2 { margin: 0 0 10px 0; font-size: 18px; color: #38bdf8; }
+    .card p, .card li { color: #cbd5e1; font-size: 14.5px; }
+
+    .formula-box {
+      background: #0f172a; border-left: 4px solid #38bdf8; border-radius: 8px;
+      padding: 12px 16px; margin: 12px 0; font-family: 'Cambria Math', Georgia, serif;
+      font-size: 17px; color: #f8fafc; text-align: center; letter-spacing: 0.4px;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #0f172a; border-radius: 8px; overflow: hidden; }
+    th, td { border: 1px solid #334155; padding: 10px 14px; text-align: left; font-size: 14px; }
+    th { background: #1e3a5f; color: #f8fafc; }
+    td { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <nav class="navbar">
+      <div class="nav-brand">Wave Optics Virtual Lab</div>
+      <div class="nav-links">
+        <a href="index.html">Main Menu</a>
+        <a href="simulator.html">1. Simulator</a>
+        <a href="theory.html" class="active">2. Theory &amp; Formulae</a>
+        <a href="observations.html">3. Observation Table</a>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <h1>Module 2: Theory &amp; Formulae</h1>
+    </div>
+
+    <div class="card">
+      <h2>1. Principle of Newton's Rings</h2>
+      <p>
+        When a plano-convex lens of large radius of curvature (<em>R</em>) is placed with its curved surface on an optically flat glass plate,
+        a thin wedge-shaped air film of gradually increasing thickness (<em>t</em>) is enclosed between them.
+        When monochromatic light of wavelength (<em>&lambda;</em>) falls normally on this setup, interference occurs between rays reflected
+        from the lower surface of the lens and the upper surface of the flat glass plate, producing alternating concentric dark and bright rings
+        known as <strong>fringes of equal thickness</strong>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>2. Air Film Thickness &amp; Path Difference</h2>
+      <p>From the geometry of a circle of radius <em>R</em> at radial distance <em>r</em> from the point of contact:</p>
+      <div class="formula-box">t &approx; r<sup>2</sup> / (2R)</div>
+      <p>For normal incidence in a medium of refractive index <em>&mu;</em>, the effective optical path difference in reflected light includes an additional phase shift of <em>&pi;</em> (path difference <em>&lambda;/2</em>) upon reflection from the denser flat glass plate:</p>
+      <div class="formula-box">&Delta; = 2&mu;t + &lambda;/2</div>
+    </div>
+
+    <div class="card">
+      <h2>3. Summary of Governing Formulae</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Physical Quantity</th>
+            <th>Formula</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Condition for Dark Ring (Reflected Light)</td>
+            <td>2&mu;t = n&lambda; &nbsp;&nbsp;(n = 0, 1, 2, 3...)</td>
+          </tr>
+          <tr>
+            <td>Condition for Bright Ring (Reflected Light)</td>
+            <td>2&mu;t = (2n - 1)&lambda;/2 &nbsp;&nbsp;(n = 1, 2, 3...)</td>
+          </tr>
+          <tr>
+            <td>Diameter of n<sup>th</sup> Dark Ring</td>
+            <td>D<sub>n</sub> = &radic;(4n&lambda;R / &mu;)</td>
+          </tr>
+          <tr>
+            <td>Diameter of n<sup>th</sup> Bright Ring</td>
+            <td>D<sub>n</sub> = &radic;(2(2n - 1)&lambda;R / &mu;)</td>
+          </tr>
+          <tr>
+            <td>Radial Intensity Profile (Reflected)</td>
+            <td>I(r) = I<sub>0</sub> sin<sup>2</sup>(&pi;&mu;r<sup>2</sup> / (&lambda;R))</td>
+          </tr>
+          <tr>
+            <td>Radial Intensity Profile (Transmitted)</td>
+            <td>I(r) = I<sub>0</sub> cos<sup>2</sup>(&pi;&mu;r<sup>2</sup> / (&lambda;R))</td>
+          </tr>
+          <tr>
+            <td>Wavelength from Ring Diameters</td>
+            <td>&lambda; = (D<sub>n+p</sub><sup>2</sup> &minus; D<sub>n</sub><sup>2</sup>) / (4pR)</td>
+          </tr>
+          <tr>
+            <td>Refractive Index of Unknown Liquid</td>
+            <td>&mu; = (D<sub>n</sub><sup>2</sup>)<sub>air</sub> / (D<sub>n</sub><sup>2</sup>)<sub>liquid</sub></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
