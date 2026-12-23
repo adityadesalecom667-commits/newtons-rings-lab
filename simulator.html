@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1: Newton's Rings Simulator</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .wrapper { max-width: 1200px; margin: auto; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px 20px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+    }
+    .nav-brand { font-weight: 700; font-size: 16px; color: #38bdf8; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover, .nav-links a.active { color: #38bdf8; }
+
+    .sim-header { text-align: center; margin-bottom: 18px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+    .sim-header h1 { margin: 0; font-size: 22px; color: #38bdf8; }
+    .sim-header p { margin: 4px 0 0; color: #94a3b8; font-size: 13.5px; }
+
+    .container { display: grid; grid-template-columns: 350px 1fr; gap: 20px; }
+    .card { background: #1e293b; padding: 18px; border-radius: 12px; border: 1px solid #334155; }
+    .control-group { margin-bottom: 16px; }
+    .control-group label { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px; font-weight: 600; }
+    .control-group input[type="range"] { width: 100%; cursor: pointer; accent-color: #38bdf8; }
+
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .pill-btn {
+      background: #0f172a; color: #cbd5e1; border: 1px solid #475569;
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+    .pill-btn:hover { border-color: #38bdf8; color: #fff; }
+    .pill-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; font-weight: 600; }
+
+    .record-btn {
+      width: 100%; background: #16a34a; color: #fff; border: none; padding: 10px;
+      border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 10px;
+    }
+    .record-btn:hover { background: #15803d; }
+    .view-table-btn {
+      display: block; text-align: center; width: 100%; background: #0284c7; color: #fff;
+      text-decoration: none; padding: 9px; border-radius: 8px; font-weight: 600; font-size: 13.5px; margin-top: 8px;
+    }
+    .view-table-btn:hover { background: #0369a1; }
+    .status-msg { font-size: 12px; color: #4ade80; text-align: center; margin-top: 6px; min-height: 16px; }
+
+    .readout-box {
+      background: #0f172a; padding: 12px 14px; border-radius: 8px;
+      border-left: 4px solid #38bdf8; margin-top: 12px; font-size: 13px;
+    }
+    .readout-box h3 { margin: 0 0 8px 0; font-size: 14px; color: #38bdf8; }
+    .readout-item { display: flex; justify-content: space-between; margin-bottom: 5px; color: #cbd5e1; }
+
+    .vis-area { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .crosshair-bar {
+      width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+      padding: 8px 14px; font-size: 13px; color: #4ade80; text-align: center; font-family: monospace;
+    }
+    .canvas-row { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+    canvas { background: #000; border-radius: 10px; border: 1px solid #475569; cursor: crosshair; }
+    .caption { font-size: 12.5px; color: #94a3b8; text-align: center; margin-top: 5px; }
+
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <nav class="navbar">
+      <div class="nav-brand">Wave Optics Virtual Lab</div>
+      <div class="nav-links">
+        <a href="index.html">Main Menu</a>
+        <a href="simulator.html" class="active">1. Simulator</a>
+        <a href="theory.html">2. Theory &amp; Formulae</a>
+        <a href="observations.html">3. Observation Table</a>
+      </div>
+    </nav>
+
+    <div class="sim-header">
+      <h1>Module 1: Newton's Rings Simulator</h1>
+      <p>Adjust parameters below. Current values and recorded readings automatically sync with the Observation Table.</p>
+    </div>
+
+    <div class="container">
+      <div class="card">
+        <div class="control-group">
+          <label><span>Viewing Mode:</span></label>
+          <div class="btn-row">
+            <button class="pill-btn active" id="mode-reflected" onclick="setMode('reflected')">Reflected (Dark Center)</button>
+            <button class="pill-btn" id="mode-transmitted" onclick="setMode('transmitted')">Transmitted (Bright Center)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label><span>Light Source:</span></label>
+          <div class="btn-row">
+            <button class="pill-btn active" id="src-mono" onclick="setLightType('mono')">Monochromatic</button>
+            <button class="pill-btn" id="src-white" onclick="setLightType('white')">White Light</button>
+          </div>
+        </div>
+
+        <div class="control-group" id="wavelength-control">
+          <label>
+            <span>Wavelength (λ):</span>
+            <span id="val-lambda">589 nm</span>
+          </label>
+          <input type="range" id="lambda" min="400" max="700" value="589" step="1">
+          <div class="btn-row">
+            <button class="pill-btn" onclick="setLambda(546)">Hg Green (546)</button>
+            <button class="pill-btn" onclick="setLambda(589)">Sodium (589)</button>
+            <button class="pill-btn" onclick="setLambda(633)">He-Ne (633)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>
+            <span>Lens Radius of Curvature (R):</span>
+            <span id="val-R">100 cm</span>
+          </label>
+          <input type="range" id="radius" min="40" max="200" value="100" step="5">
+        </div>
+
+        <div class="control-group">
+          <label>
+            <span>Film Refractive Index (μ):</span>
+            <span id="val-mu">1.00 (Air)</span>
+          </label>
+          <input type="range" id="mu" min="1.00" max="1.70" value="1.00" step="0.01">
+          <div class="btn-row">
+            <button class="pill-btn" onclick="setMu(1.00)">Air (1.00)</button>
+            <button class="pill-btn" onclick="setMu(1.33)">Water (1.33)</button>
+            <button class="pill-btn" onclick="setMu(1.47)">Oil (1.47)</button>
+          </div>
+        </div>
+
+        <div class="readout-box">
+          <h3>Live Values (Synced)</h3>
+          <div class="readout-item"><span>5th Dark Ring (D<sub>5</sub>):</span><strong id="calc-d5">0.000 mm</strong></div>
+          <div class="readout-item"><span>10th Dark Ring (D<sub>10</sub>):</span><strong id="calc-d10">0.000 mm</strong></div>
+          <div class="readout-item"><span>Contraction Ratio:</span><strong id="calc-ratio">1.000x</strong></div>
+        </div>
+
+        <button class="record-btn" onclick="recordReading()">+ Record Reading to Observation Table</button>
+        <a href="observations.html" class="view-table-btn">View Observation Table &rarr;</a>
+        <div class="status-msg" id="status-msg"></div>
+      </div>
+
+      <div class="card vis-area">
+        <div class="crosshair-bar" id="cursor-readout">
+          Move cursor over the rings canvas to measure radius (r), diameter (D), and ring order (n)
+        </div>
+        <div class="canvas-row">
+          <div>
+            <canvas id="ringsCanvas" width="350" height="350"></canvas>
+            <div class="caption" id="rings-caption">2D Interference Pattern (Reflected Light)</div>
+          </div>
+          <div>
+            <canvas id="graphCanvas" width="390" height="350"></canvas>
+            <div class="caption">Radial Intensity Profile I(r) vs. Position r</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lambdaSlider = document.getElementById('lambda');
+    const rSlider = document.getElementById('radius');
+    const muSlider = document.getElementById('mu');
+    const ringsCanvas = document.getElementById('ringsCanvas');
+    const rCtx = ringsCanvas.getContext('2d');
+    const graphCanvas = document.getElementById('graphCanvas');
+    const gCtx = graphCanvas.getContext('2d');
+
+    let viewMode = 'reflected';
+    let lightType = 'mono';
+    let cachedImageData = null;
+    const scale_mm_per_px = 3.5 / 175;
+
+    function setMode(mode) {
+      viewMode = mode;
+      document.getElementById('mode-reflected').classList.toggle('active', mode === 'reflected');
+      document.getElementById('mode-transmitted').classList.toggle('active', mode === 'transmitted');
+      document.getElementById('rings-caption').textContent =
+        mode === 'reflected' ? '2D Interference Pattern (Reflected Light)' : '2D Interference Pattern (Transmitted Light)';
+      updateSimulation();
+    }
+
+    function setLightType(type) {
+      lightType = type;
+      document.getElementById('src-mono').classList.toggle('active', type === 'mono');
+      document.getElementById('src-white').classList.toggle('active', type === 'white');
+      document.getElementById('wavelength-control').style.opacity = type === 'white' ? '0.4' : '1';
+      updateSimulation();
+    }
+
+    function setLambda(val) {
+      lightType = 'mono';
+      document.getElementById('src-mono').classList.add('active');
+      document.getElementById('src-white').classList.remove('active');
+      document.getElementById('wavelength-control').style.opacity = '1';
+      lambdaSlider.value = val;
+      updateSimulation();
+    }
+
+    function setMu(val) {
+      muSlider.value = val;
+      updateSimulation();
+    }
+
+    function wavelengthToRGB(w) {
+      let R = 0, G = 0, B = 0;
+      if (w >= 380 && w < 440) { R = -(w - 440) / 60; B = 1.0; }
+      else if (w >= 440 && w < 490) { G = (w - 440) / 50; B = 1.0; }
+      else if (w >= 490 && w < 510) { G = 1.0; B = -(w - 510) / 20; }
+      else if (w >= 510 && w < 580) { R = (w - 510) / 70; G = 1.0; }
+      else if (w >= 580 && w < 645) { R = 1.0; G = -(w - 645) / 65; }
+      else if (w >= 645 && w <= 750) { R = 1.0; }
+      return [Math.round(R * 255), Math.round(G * 255), Math.round(B * 255)];
+    }
+
+    function calcIntensity(r_sq, lambda_mm, R_mm, mu) {
+      const phase = (Math.PI * mu * r_sq) / (lambda_mm * R_mm);
+      return viewMode === 'reflected' ? Math.pow(Math.sin(phase), 2) : Math.pow(Math.cos(phase), 2);
+    }
+
+    function updateSimulation() {
+      const lambdaNm = parseFloat(lambdaSlider.value);
+      const R_cm = parseFloat(rSlider.value);
+      const mu = parseFloat(muSlider.value);
+
+      document.getElementById('val-lambda').textContent = lightType === 'white' ? 'White Light' : `${lambdaNm} nm`;
+      document.getElementById('val-R').textContent = `${R_cm} cm`;
+      let medName = mu === 1.0 ? ' (Air)' : Math.abs(mu - 1.33) < 0.02 ? ' (Water)' : Math.abs(mu - 1.47) < 0.02 ? ' (Oil)' : '';
+      document.getElementById('val-mu').textContent = `${mu.toFixed(2)}${medName}`;
+
+      const lambda_mm = lambdaNm * 1e-6;
+      const R_mm = R_cm * 10;
+      const D5 = Math.sqrt((4 * 5 * lambda_mm * R_mm) / mu);
+      const D10 = Math.sqrt((4 * 10 * lambda_mm * R_mm) / mu);
+
+      document.getElementById('calc-d5').textContent = `${D5.toFixed(3)} mm`;
+      document.getElementById('calc-d10').textContent = `${D10.toFixed(3)} mm`;
+      document.getElementById('calc-ratio').textContent = `${(1 / Math.sqrt(mu)).toFixed(3)}x`;
+
+      // Auto-save live state to localStorage for Module 3
+      const currentState = {
+        mode: viewMode,
+        lightType: lightType,
+        lambdaNm: lambdaNm,
+        R_cm: R_cm,
+        mu: mu,
+        D5: D5.toFixed(3),
+        D10: D10.toFixed(3),
+        updatedAt: new Date().toLocaleTimeString()
+      };
+      localStorage.setItem('newtonsRings_liveState', JSON.stringify(currentState));
+
+      // Render 2D rings
+      const w = ringsCanvas.width, h = ringsCanvas.height;
+      const imgData = rCtx.createImageData(w, h);
+      const data = imgData.data;
+      const cx = w / 2, cy = h / 2;
+      const [rCol, gCol, bCol] = wavelengthToRGB(lambdaNm);
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const dx = (x - cx) * scale_mm_per_px;
+          const dy = (y - cy) * scale_mm_per_px;
+          const r_sq = dx * dx + dy * dy;
+          const idx = (y * w + x) * 4;
+
+          if (lightType === 'mono') {
+            const I = calcIntensity(r_sq, lambda_mm, R_mm, mu);
+            data[idx] = rCol * I;
+            data[idx + 1] = gCol * I;
+            data[idx + 2] = bCol * I;
+          } else {
+            data[idx] = Math.round(calcIntensity(r_sq, 650e-6, R_mm, mu) * 255);
+            data[idx + 1] = Math.round(calcIntensity(r_sq, 530e-6, R_mm, mu) * 255);
+            data[idx + 2] = Math.round(calcIntensity(r_sq, 460e-6, R_mm, mu) * 255);
+          }
+          data[idx + 3] = 255;
+        }
+      }
+      cachedImageData = imgData;
+      rCtx.putImageData(imgData, 0, 0);
+
+      // Render Intensity Graph
+      gCtx.clearRect(0, 0, graphCanvas.width, graphCanvas.height);
+      gCtx.strokeStyle = '#334155';
+      gCtx.lineWidth = 1;
+      gCtx.beginPath();
+      gCtx.moveTo(25, 290); gCtx.lineTo(370, 290);
+      gCtx.moveTo(197.5, 30); gCtx.lineTo(197.5, 300);
+      gCtx.stroke();
+
+      if (lightType === 'mono') {
+        gCtx.strokeStyle = `rgb(${rCol}, ${gCol}, ${bCol})`;
+        gCtx.lineWidth = 2.5;
+        gCtx.beginPath();
+        for (let px = 25; px <= 370; px++) {
+          const r_mm = (px - 197.5) * scale_mm_per_px;
+          const I = calcIntensity(r_mm * r_mm, lambda_mm, R_mm, mu);
+          const py = 290 - I * 220;
+          if (px === 25) gCtx.moveTo(px, py); else gCtx.lineTo(px, py);
+        }
+        gCtx.stroke();
+      } else {
+        [{ lam: 650e-6, col: '#ef4444' }, { lam: 530e-6, col: '#22c55e' }, { lam: 460e-6, col: '#3b82f6' }].forEach(ch => {
+          gCtx.strokeStyle = ch.col;
+          gCtx.lineWidth = 1.6;
+          gCtx.beginPath();
+          for (let px = 25; px <= 370; px++) {
+            const r_mm = (px - 197.5) * scale_mm_per_px;
+            const I = calcIntensity(r_mm * r_mm, ch.lam, R_mm, mu);
+            const py = 290 - I * 210;
+            if (px === 25) gCtx.moveTo(px, py); else gCtx.lineTo(px, py);
+          }
+          gCtx.stroke();
+        });
+      }
+
+      gCtx.fillStyle = '#94a3b8';
+      gCtx.font = '12px Segoe UI';
+      gCtx.fillText(viewMode === 'reflected' ? 'r = 0 (Dark)' : 'r = 0 (Bright)', 160, 315);
+      gCtx.fillText('-3.5 mm', 25, 315);
+      gCtx.fillText('+3.5 mm', 325, 315);
+      gCtx.fillText('Intensity I(r)', 32, 48);
+    }
+
+    function recordReading() {
+      const lambdaNm = parseFloat(lambdaSlider.value);
+      const R_cm = parseFloat(rSlider.value);
+      const mu = parseFloat(muSlider.value);
+      const lambda_mm = lambdaNm * 1e-6;
+      const R_mm = R_cm * 10;
+
+      const D5 = Math.sqrt((4 * 5 * lambda_mm * R_mm) / mu);
+      const D10 = Math.sqrt((4 * 10 * lambda_mm * R_mm) / mu);
+
+      const logs = JSON.parse(localStorage.getItem('newtonsRings_logs') || '[]');
+      logs.push({
+        time: new Date().toLocaleTimeString(),
+        mode: viewMode,
+        light: lightType === 'white' ? 'White' : `${lambdaNm} nm`,
+        R_cm: R_cm,
+        mu: mu.toFixed(2),
+        D5: D5.toFixed(3),
+        D10: D10.toFixed(3),
+        D10_sq: (D10 * D10).toFixed(3)
+      });
+      localStorage.setItem('newtonsRings_logs', JSON.stringify(logs));
+
+      const msg = document.getElementById('status-msg');
+      msg.textContent = `Saved! Total readings in table: ${logs.length}`;
+      setTimeout(() => msg.textContent = '', 2500);
+    }
+
+    ringsCanvas.addEventListener('mousemove', (e) => {
+      if (!cachedImageData) return;
+      const rect = ringsCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const cx = ringsCanvas.width / 2, cy = ringsCanvas.height / 2;
+
+      rCtx.putImageData(cachedImageData, 0, 0);
+      rCtx.strokeStyle = 'rgba(74, 222, 128, 0.85)';
+      rCtx.lineWidth = 1;
+      rCtx.beginPath();
+      rCtx.moveTo(mx, 0); rCtx.lineTo(mx, ringsCanvas.height);
+      rCtx.moveTo(0, my); rCtx.lineTo(ringsCanvas.width, my);
+      rCtx.stroke();
+
+      const dx = (mx - cx) * scale_mm_per_px;
+      const dy = (my - cy) * scale_mm_per_px;
+      const r_mm = Math.sqrt(dx * dx + dy * dy);
+      const lambda_mm = parseFloat(lambdaSlider.value) * 1e-6;
+      const R_mm = parseFloat(rSlider.value) * 10;
+      const mu = parseFloat(muSlider.value);
+      const nOrder = (mu * r_mm * r_mm) / (lambda_mm * R_mm);
+
+      document.getElementById('cursor-readout').textContent =
+        `r = ${r_mm.toFixed(3)} mm | Diameter D = ${(r_mm * 2).toFixed(3)} mm | Ring Order n ≈ ${nOrder.toFixed(2)}`;
+    });
+
+    ringsCanvas.addEventListener('mouseleave', () => {
+      if (cachedImageData) rCtx.putImageData(cachedImageData, 0, 0);
+      document.getElementById('cursor-readout').textContent =
+        'Move cursor over the rings canvas to measure radius (r), diameter (D), and ring order (n)';
+    });
+
+    lambdaSlider.addEventListener('input', updateSimulation);
+    rSlider.addEventListener('input', updateSimulation);
+    muSlider.addEventListener('input', updateSimulation);
+
+    updateSimulation();
+  </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 3: Observation Table</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .wrapper { max-width: 1150px; margin: auto; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px 20px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .nav-brand { font-weight: 700; font-size: 16px; color: #38bdf8; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover, .nav-links a.active { color: #38bdf8; }
+
+    .page-header { text-align: center; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 12px; }
+    .page-header h1 { margin: 0; font-size: 24px; color: #38bdf8; }
+
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { margin: 0 0 12px 0; font-size: 17px; color: #38bdf8; }
+
+    .live-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .live-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; text-align: center; }
+    .live-box span { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+    .live-box strong { font-size: 16px; color: #f8fafc; }
+
+    .actions { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+      border: none; cursor: pointer; text-decoration: none;
+    }
+    .btn-export { background: #0284c7; color: #fff; }
+    .btn-export:hover { background: #0369a1; }
+    .btn-clear { background: #dc2626; color: #fff; }
+    .btn-clear:hover { background: #b91c1c; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #0f172a; border-radius: 8px; overflow: hidden; }
+    th, td { border: 1px solid #334155; padding: 9px 10px; text-align: center; }
+    th { background: #1e3a5f; color: #f8fafc; }
+    td { color: #cbd5e1; }
+    .empty-row { color: #94a3b8; font-style: italic; padding: 20px; }
+
+    @media (max-width: 800px) { .live-grid { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <nav class="navbar">
+      <div class="nav-brand">Wave Optics Virtual Lab</div>
+      <div class="nav-links">
+        <a href="index.html">Main Menu</a>
+        <a href="simulator.html">1. Simulator</a>
+        <a href="theory.html">2. Theory &amp; Formulae</a>
+        <a href="observations.html" class="active">3. Observation Table</a>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <h1>Module 3: Observation Table</h1>
+    </div>
+
+    <!-- Live Current Simulator Snapshot -->
+    <div class="card">
+      <h2>Current Active Simulator Values</h2>
+      <div class="live-grid">
+        <div class="live-box"><span>Mode</span><strong id="live-mode">-</strong></div>
+        <div class="live-box"><span>Wavelength (λ)</span><strong id="live-lambda">-</strong></div>
+        <div class="live-box"><span>Radius (R)</span><strong id="live-R">-</strong></div>
+        <div class="live-box"><span>Refractive Index (μ)</span><strong id="live-mu">-</strong></div>
+        <div class="live-box"><span>10th Ring (D<sub>10</sub>)</span><strong id="live-d10">-</strong></div>
+      </div>
+    </div>
+
+    <!-- Recorded Readings Log -->
+    <div class="card">
+      <h2>Recorded Simulator Readings</h2>
+      <div class="actions">
+        <button class="btn btn-export" onclick="exportCSV()">Download Table (CSV)</button>
+        <button class="btn btn-clear" onclick="clearLogs()">Clear All Readings</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Time</th>
+            <th>Mode</th>
+            <th>Light Source</th>
+            <th>R (cm)</th>
+            <th>μ</th>
+            <th>D<sub>5</sub> (mm)</th>
+            <th>D<sub>10</sub> (mm)</th>
+            <th>D<sub>10</sub><sup>2</sup> (mm<sup>2</sup>)</th>
+          </tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function loadLiveState() {
+      const state = JSON.parse(localStorage.getItem('newtonsRings_liveState') || 'null');
+      if (!state) return;
+      document.getElementById('live-mode').textContent = state.mode === 'reflected' ? 'Reflected' : 'Transmitted';
+      document.getElementById('live-lambda').textContent = state.lightType === 'white' ? 'White' : `${state.lambdaNm} nm`;
+      document.getElementById('live-R').textContent = `${state.R_cm} cm`;
+      document.getElementById('live-mu').textContent = parseFloat(state.mu).toFixed(2);
+      document.getElementById('live-d10').textContent = `${state.D10} mm`;
+    }
+
+    function loadLogs() {
+      const logs = JSON.parse(localStorage.getItem('newtonsRings_logs') || '[]');
+      const tbody = document.getElementById('log-body');
+      tbody.innerHTML = '';
+
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-row">No readings recorded yet. Open Module 1 (Simulator) and click "+ Record Reading to Observation Table".</td></tr>';
+        return;
+      }
+
+      logs.forEach((row, i) => {
+        tbody.innerHTML += `<tr>
+          <td>${i + 1}</td>
+          <td>${row.time}</td>
+          <td>${row.mode}</td>
+          <td>${row.light}</td>
+          <td>${row.R_cm}</td>
+          <td>${row.mu}</td>
+          <td>${row.D5}</td>
+          <td><strong>${row.D10}</strong></td>
+          <td>${row.D10_sq}</td>
+        </tr>`;
+      });
+    }
+
+    function clearLogs() {
+      localStorage.removeItem('newtonsRings_logs');
+      loadLogs();
+    }
+
+    function exportCSV() {
+      const logs = JSON.parse(localStorage.getItem('newtonsRings_logs') || '[]');
+      if (logs.length === 0) return;
+      let csv = 'Sr No,Time,Mode,Light Source,R (cm),mu,D5 (mm),D10 (mm),D10^2 (mm^2)\n';
+      logs.forEach((r, i) => {
+        csv += `${i + 1},${r.time},${r.mode},${r.light},${r.R_cm},${r.mu},${r.D5},${r.D10},${r.D10_sq}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Newtons_Rings_Observation_Table.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadLiveState();
+    loadLogs();
+  </script>
+</body>
+</html>
