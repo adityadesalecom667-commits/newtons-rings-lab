@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 4: Members Info - Newton's Rings Virtual Lab</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; min-height: 100vh; }
+    .wrapper { max-width: 1050px; margin: auto; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px 20px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .nav-brand { font-weight: 700; font-size: 16px; color: #38bdf8; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: #38bdf8; }
+
+    .page-header {
+      text-align: center; margin-bottom: 24px;
+      border-bottom: 1px solid #334155; padding-bottom: 14px;
+    }
+    .page-header h1 { margin: 0; font-size: 26px; color: #38bdf8; }
+    .page-header p { margin: 6px 0 0; font-size: 14.5px; color: #94a3b8; }
+
+    .card {
+      background: #1e293b; border: 1px solid #334155;
+      border-radius: 12px; padding: 22px; margin-bottom: 20px;
+    }
+    .card h2 { margin: 0 0 14px 0; font-size: 18px; color: #38bdf8; }
+
+    /* Group Leader Contact Box */
+    .leader-box {
+      background: #0f172a; border: 1px solid #334155;
+      border-left: 4px solid #38bdf8; border-radius: 10px;
+      padding: 16px 20px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .leader-details h3 { margin: 0 0 4px 0; font-size: 18px; color: #f8fafc; }
+    .leader-details p { margin: 0; font-size: 13.5px; color: #94a3b8; }
+    .contact-badge {
+      background: #0284c7; color: #fff; text-decoration: none;
+      padding: 10px 18px; border-radius: 8px; font-size: 14.5px; font-weight: 600;
+      display: inline-block;
+    }
+    .contact-badge:hover { background: #0369a1; }
+
+    /* Members Table */
+    table {
+      width: 100%; border-collapse: collapse; font-size: 14.5px;
+      background: #0f172a; border-radius: 8px; overflow: hidden;
+    }
+    th, td { border: 1px solid #334155; padding: 12px 14px; text-align: left; }
+    th { background: #1e3a5f; color: #f8fafc; font-weight: 600; }
+    td { color: #cbd5e1; }
+    .roll-col { font-weight: 700; color: #38bdf8; width: 110px; text-align: center; }
+    .sr-col { width: 65px; text-align: center; }
+    .leader-tag {
+      display: inline-block; margin-left: 8px; padding: 2px 8px;
+      font-size: 11px; font-weight: 700; border-radius: 6px;
+      background: #0284c7; color: #fff; vertical-align: middle;
+    }
+
+    .back-btn {
+      display: inline-block; background: #0f172a; color: #38bdf8;
+      border: 1px solid #38bdf8; text-decoration: none;
+      padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
+    }
+    .back-btn:hover { background: #172554; }
+
+    footer { margin-top: 24px; font-size: 12.5px; color: #64748b; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <nav class="navbar">
+      <div class="nav-brand">Wave Optics Virtual Lab</div>
+      <div class="nav-links">
+        <a href="index.html">Main Menu</a>
+        <a href="simulator.html">1. Simulator</a>
+        <a href="theory.html">2. Theory &amp; Formulae</a>
+        <a href="observations.html">3. Observation Table</a>
+        <a href="members.html" class="active">4. Members Info</a>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <h1>Module 4: Members Info</h1>
+      <p>FY BTech 2026-2027 &bull; Branch: IT-B &bull; Division: J &bull; PVG's COET, Pune</p>
+    </div>
+
+    <!-- Group Leader Contact Card -->
+    <div class="card">
+      <h2>Group Leader Contact</h2>
+      <div class="leader-box">
+        <div class="leader-details">
+          <h3>Aditya Desale (Roll No: J44)</h3>
+          <p>Group Leader &bull; Core Simulation &amp; Logic Developer</p>
+        </div>
+        <!-- Replace +918010535527 with your real phone number -->
+        <a href="tel:+918010535527" class="contact-badge">Contact: +91 8010535527</a>
+      </div>
+    </div>
+
+    <!-- Project Group Members Table -->
+    <div class="card">
+      <h2>Project Group Members</h2>
+      <table>
+        <thead>
+          <tr>
+            <th class="sr-col">Sr. No.</th>
+            <th class="roll-col">Roll No.</th>
+            <th>Student Name</th>
+            <th>Assigned Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="sr-col">1</td>
+            <td class="roll-col">J42</td>
+            <td>Sanika Kulkarni</td>
+            <td>Documentation &amp; Report Lead</td>
+          </tr>
+          <tr>
+            <td class="sr-col">2</td>
+            <td class="roll-col">J43</td>
+            <td>Nakshatra Deshpande</td>
+            <td>Physics Formulation &amp; Verification Lead</td>
+          </tr>
+          <tr>
+            <td class="sr-col">3</td>
+            <td class="roll-col">J44</td>
+            <td>Aditya Desale <span class="leader-tag">Group Leader</span></td>
+            <td>Core Simulation &amp; Logic Developer</td>
+          </tr>
+          <tr>
+            <td class="sr-col">4</td>
+            <td class="roll-col">J45</td>
+            <td>Aditya Chaudhari</td>
+            <td>UI/UX Design &amp; Testing Lead</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <a href="index.html" class="back-btn">&larr; Back to Main Menu</a>
+
+    <footer>Engineering Physics Mini Project &bull; FY BTech IT-B (Division J) &bull; 2026-2027</footer>
+  </div>
+</body>
+</html>
